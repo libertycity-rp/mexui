@@ -1,6 +1,6 @@
 mexui.util.createControlConstructor('Password', false, function(window, x, y, w, h, text, styles, callback)
 {
-	mexui.Control.TextInput.call(this, window, x, y, w, h, text, this.linkControlStyles('Password', styles), callback, false, true);
+	mexui.Control.TextInput.call(this, window, x, y, w, h, text, this.linkControlStyles('Password', styles), callback, false, false);
 	
 	this.masked				= true;
 });

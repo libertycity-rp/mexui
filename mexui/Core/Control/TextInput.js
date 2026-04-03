@@ -208,6 +208,9 @@ mexui.Control.TextInput.prototype.render = function()
 {
 	var pos = this.getScreenPosition();
 	var pos2 = new Vec2(pos.x, pos.y);
+	var mainStyles = this.getStyles('main');
+	var textIndent = mainStyles.textAlign == 0.0 || mainStyles.textAlign == 1.0 ? mainStyles.textIndent : 0;
+	var lineBoxHeight = this.multiLine ? this.lineHeight : this.size.y;
 	
 	mexui.native.drawRectangle(pos, this.size, this.getStyles('main'));
 	
@@ -217,13 +220,13 @@ mexui.Control.TextInput.prototype.render = function()
 	}
 	else
 	{
-		var lineSize = new Vec2(this.size.x, this.lineHeight);
+		var lineSize = new Vec2(this.size.x, lineBoxHeight);
 		for(var i=0,j=this.lines.length; i<j; i++)
 		{
 			var displayedText = this.masked ? '*'.repeat(this.lines[i].length) : this.lines[i];
 			mexui.native.drawText(pos, lineSize, displayedText, this.getStyles('main'));
 			
-			pos.y += this.lineHeight;
+			pos.y += lineBoxHeight;
 		}
 	}
 	
@@ -239,10 +242,14 @@ mexui.Control.TextInput.prototype.render = function()
 			var pos = this.getScreenPosition();
 			var text = this.lines[this.caretPosition.y].substr(0, this.caretPosition.x);
 			var displayedText = this.masked ? '*'.repeat(text.length) : text;
-			var textWidth = mexui.native.getTextWidth(displayedText, this.getStyles('main'));
-			var caretPosOffset = new Vec2(5 + textWidth, (this.caretPosition.y * this.lineHeight) + 1);
+			var textWidth = mexui.native.getTextWidth(displayedText, mainStyles);
+			var textHeight = mexui.native.getTextHeight(displayedText.length > 0 ? displayedText : 'A', mainStyles);
+			var caretHeight = Math.max(mainStyles.textSize || 0, textHeight);
+			var lineTop = this.caretPosition.y * lineBoxHeight;
+			var caretY = lineTop + ((lineBoxHeight - caretHeight) / 2.0);
+			var caretPosOffset = new Vec2(textIndent + textWidth, caretY);
 			var caretPoint1 = mexui.util.addVec2(pos, caretPosOffset);
-			var caretPoint2 = new Vec2(caretPoint1.x, caretPoint1.y + 22);
+			var caretPoint2 = new Vec2(caretPoint1.x, caretPoint1.y + caretHeight);
 			mexui.native.drawAALine(caretPoint1, caretPoint2, this.getStyles('caret'));
 		}
 	}
@@ -300,7 +307,12 @@ mexui.Control.TextInput.prototype.getCharIndexByCursor = function(lineIndex)
 {
 	var xPos = gui.cursorPosition.x - this.getScreenPosition().x;
 	var line = this.lines[lineIndex];
-	var lineStyles = this.getStyles('caret');
+	var lineStyles = this.getStyles('main');
+	var textIndent = lineStyles.textAlign == 0.0 || lineStyles.textAlign == 1.0 ? lineStyles.textIndent : 0;
+	xPos -= textIndent;
+	
+	if(xPos <= 0)
+		return 0;
 	
 	for(var i=0,j=line.length; i<j; i++)
 	{

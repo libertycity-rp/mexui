@@ -1,7 +1,7 @@
 mexui.util.createControlConstructor('DropDown', true, function(window, x, y, w, h, text, styles, callback)
 {
 	mexui.Component.Control.call(this, window, x, y, w, h, this.linkControlStyles('DropDown', styles), callback);
-	mexui.Entity.ControlWithEntries.call(this, true, true, new Vec2(0, h), new Vec2(w + 120, 25));
+	mexui.Entity.ControlWithEntries.call(this, true, true, new Vec2(0, h), new Vec2(w, h));
 	
 	this.axis.y.entriesShown	= false;
 	
@@ -89,8 +89,24 @@ mexui.Control.DropDown.prototype.render = function()
 	
 	if(this.arrowShown)
 	{
-		var pos2 = new Vec2(pos.x + this.size.x - (25 + 3), pos.y + 0);
-		mexui.native.drawImage(pos2, new Vec2(25, 25), mexui.images.downArrow, this.getStyles('main'));
+		var styles = this.getStyles('main');
+		var arrowColour = styles.textColour != null ? styles.textColour : (styles.textColor != null ? styles.textColor : toColour(255, 255, 255, 255));
+		var arrowBoxWidth = Math.max(18, Math.round(this.size.y * 0.6));
+		var arrowBoxX = pos.x + this.size.x - arrowBoxWidth - 8;
+		var arrowStyles = {
+			textColour: arrowColour,
+			textSize: Math.max(10, Math.round(this.size.y * 0.55)),
+			textFont: styles.textFont || 'Arial',
+			textAlign: 0.5,
+			textIndent: 0
+		};
+
+		mexui.native.drawText(
+			new Vec2(arrowBoxX, pos.y - 1),
+			new Vec2(arrowBoxWidth, this.size.y),
+			'v',
+			arrowStyles
+		);
 	}
 	
 	mexui.Entity.ControlWithEntries.prototype.render.call(this);

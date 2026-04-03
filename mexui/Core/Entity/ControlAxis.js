@@ -19,8 +19,9 @@ mexui.Entity.ControlAxis.prototype.initScrollBar = function()
 {
 	if(this.isVertical)
 	{
+		var scrollBarWidth		= 10;
 		var pos					= mexui.util.addVec2(this.control.position, new Vec2(this.control.entrySize.x, this.control.entriesPositionOffset.y));
-		this.scrollBar			= new mexui.Control.ScrollBar(this.control.window, pos.x, pos.y, 25, this.getDisplayedEntriesLength(), true, this.control.styles.scrollBar);
+		this.scrollBar			= new mexui.Control.ScrollBar(this.control.window, pos.x, pos.y, scrollBarWidth, this.getDisplayedEntriesLength(), true, this.control.styles.scrollBar);
 	}
 	else
 	{
